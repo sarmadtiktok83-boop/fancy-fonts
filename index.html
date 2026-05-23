@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Fancy Text Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f0f12;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        header {
+            background-color: #16161a;
+            padding: 35px 10px;
+            border-bottom: 4px solid #00cec9;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.6rem;
+            font-family: 'Georgia', serif;
+            color: #00cec9;
+            text-shadow: 2px 2px #000;
+        }
+
+        header p {
+            margin: 10px 0 0 0;
+            color: #b2bec3;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            background-color: #ffffff;
+            color: #2d3436;
+            font-size: 1.6rem;
+            padding: 15px;
+            border: 3px solid #00cec9;
+            border-radius: 12px;
+            box-sizing: border-box;
+            resize: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        textarea:focus {
+            border-color: #fdcb6e;
+            outline: none;
+        }
+
+        .result-label {
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            color: #fdcb6e;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .results-box {
+            background-color: #ffffff;
+            color: #2d3436;
+            min-height: 600px;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+            box-sizing: border-box;
+            border: 3px solid #2d2d35;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .output-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 12px;
+            border-bottom: 1px solid #dfe6e9;
+            font-size: 1.6rem;
+            word-wrap: break-word;
+            transition: all 0.2s;
+        }
+
+        .output-text-span {
+            width: 80%;
+            font-family: inherit;
+        }
+
+        .copy-btn {
+            background-color: #00cec9;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background-color: #0984e3;
+        }
+
+        .output-item:hover {
+            background-color: #f5f6fa;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Fancy Text Generator</h1>
+        <p>دەقێ خۆ بنوێسه و ستایلێن ناوازە کۆپی بکە ❤️</p>
+    </header>
+
+    <div class="container">
+        <textarea id="input-text" placeholder="ناڤ یان دەقێ خۆ ل ڤێرە ب ئینگلیزی بنوێسه... (بۆ نموونە: Sarmad)"></textarea>
+        
+        <div class="result-label">لیستا فۆنتان (ڕێک وەک بەرنامەیان):</div>
+        
+        <div class="results-box" id="results-container">
+            <div style="color: #888; text-align: center; padding-top: 80px; font-size: 1.2rem;">دێ ئەنجام ل ڤێرە دیار بن...</div>
+        </div>
+    </div>
+
+    <script>
+        const inputText = document.getElementById('input-text');
+        const resultsContainer = document.getElementById('results-container');
+        const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        const baseFonts = [
+            "𝔞𝔟𝔔𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔄𝔅𝔆𝔈𝔉𝔊𝔋𝔌𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔𝔕𝔖𝔗𝔘𝔙𝔚𝔛𝔜𝔝",
+            "𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝕬𝕭𝕲𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖜𝖃𝖸𝖹",
+            "𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗滨𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦X𝓨𝓩",
+            "𝒶𝒷𝒸𝒹𝑒𝒻¯𝒽<i>𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏𝒜𝐵𝒞𝒟𝐸𝐹𝒢𝐻</i>𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵",
+            "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙🇮𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ",
+            "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩⒶⒷⒸⒹⒺⒻ Must ⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ",
+            "🅲🅱🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈z🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆈",
+            "🄰🄱🄲🄳🄴🄦🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🄫🅁🅂🅃🅄🅅🅆🅇🅈🅉🄰🄱🄲🄳🄴🄦🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🄫🅁🅂🅃🅄🅅🅆🅇🅈🅉",
+            "𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳",
+            "𝘢𝘣𝘤𝘥𝘦𝖿𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯ｵ𝘲𝘳𝘴𝘵𝓾𝓿𝔀𝔁𝔂𝔃𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘲𝘡"
+        ];
+
+        const decorations = [
+            { pre: "🦋🎀 ", suf: " 🎀🦋" },
+            { pre: "✨ ", suf: " ✨" },
+            { pre: "👑 ", suf: " 👑" },
+            { pre: "🍒 🍦 🍓 ", suf: " 🍓 🍦 🍒" },
+            { pre: "🧸 ", suf: " 🧸" },
+            { pre: "★彡 ", suf: " 彡★" },
+            { pre: "░▒▓█►─═ ", suf: " ═─◄█▓▒░" },
+            { pre: "『 ", suf: " 』" },
+            { pre: "꧁☠︎ ", suf: " ☠︎꧂" },
+            { pre: "⚡ ", suf: " ⚡" },
+            { pre: "🔥 ", suf: " 🔥" },
+            { pre: "🪐 ", suf: " 🪐" },
+            { pre: "♩♪♫【 ", suf: " 】♫♪♩" },
+            { pre: "•°¤*(¯`", suf: "´¯)*¤°•" },
+            { pre: "☠️⛓️ ", suf: " ⛓️☠️" }
+        ];
+
+        function applyAestheticModifiers(text, type) {
+            let result = "";
+            for (let i = 0; i < text.length; i++) {
+                result += text[i];
+                if (type === 'dots') result += "\u0308";
+                if (type === 'bridge') result += "\u0311";
+                if (type === 'wave') result += "\u0303";
+                if (type === 'line') result += "\u0336";
+            }
+            return result;
+        }
+
+        function generateFancyText(text) {
+            if (text.trim() === "") {
+                resultsContainer.innerHTML = '<div style="color: #888; text-align: center; padding-top: 80px; font-size: 1.2rem;">دێ ئەنجام ل ڤێرە دیار بن...</div>';
+                return;
+            }
+
+            resultsContainer.innerHTML = "";
+            let finalOutputArray = [];
+
+            // ١. فۆنتێ ب مەودا (S a r m a d)
+            finalOutputArray.push(text.split("").join("  "));
+
+            // ٢. دروستکرنا فۆنتێن بنەڕەتی
+            baseFonts.forEach(fontStr => {
+                let fontMap = Array.from(fontStr);
+                let converted = "";
+                for (let i = 0; i < text.length; i++) {
+                    const char = text[i];
+                    const index = alphabet.indexOf(char);
+                    if (index !== -1 && fontMap[index]) {
+                        converted += fontMap[index];
+                    } else {
+                        converted += char;
+                    }
+                }
+                finalOutputArray.push(converted);
+            });
+
+            // ٣. زێدەکرنا فۆنتێن تایبەت (خاڵدار، کەوانە، هێڵدار)
+            finalOutputArray.push(applyAestheticModifiers(text, 'dots'));
+            finalOutputArray.push(applyAestheticModifiers(text, 'bridge'));
+            finalOutputArray.push(applyAestheticModifiers(text, 'wave'));
+            finalOutputArray.push(applyAestheticModifiers(text, 'line'));
+
+            // ٤. تێکەڵکرنا دیزاینان دا کو بگەکینە ١٠٠+ شێوازان
+            let currentStyles = [...finalOutputArray];
+            currentStyles.forEach(baseText => {
+                decorations.forEach(deco => {
+                    finalOutputArray.push(deco.pre + baseText + deco.suf);
+                });
+            });
+
+            // ٥. زێدەکرنا Text Artێن جوان
+            finalOutputArray.push(`(っ◔◡◔)っ ♥ ${text} ♥`);
+            finalOutputArray.push(`【 ${text} 】`);
+            finalOutputArray.push(` ❖ ${text} ❖ `);
+
+            // نیشادانا لایەنێ گرافیکی
+            finalOutputArray.slice(0, 110).forEach(styleText => {
+                appendItemToDOM(styleText);
+            });
+        }
+
+        function appendItemToDOM(finalText) {
+            const item = document.createElement('div');
+            item.className = 'output-item';
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'output-text-span';
+            textSpan.innerText = finalText;
+
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.innerText = 'Copy';
+            
+            copyBtn.onclick = function() {
+                navigator.clipboard.writeText(finalText);
+                copyBtn.innerText = 'Copied!';
+                copyBtn.style.backgroundColor = '#2ecc71';
+                setTimeout(() => {
+                    copyBtn.innerText = 'Copy';
+                    copyBtn.style.backgroundColor = '#00cec9';
+                }, 1000);
+            };
+
+            item.appendChild(textSpan);
+            item.appendChild(copyBtn);
+            resultsContainer.appendChild(item);
+        }
+
+        inputText.addEventListener('input', () => generateFancyText(inputText.value));
+    </script>
+</body>
+</html>
